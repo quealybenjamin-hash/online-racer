@@ -1,0 +1,17 @@
+{
+  "name": "neon-drift-server",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Socket.IO game server for Neon Drift",
+  "engines": {
+    "node": ">=20 <23"
+  },
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "socket.io": "^4.7.5"
+  }
+}
