@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#06030d" />
+    <meta name="description" content="Neon Drift - a low-poly night circuit racer for up to 4 players." />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2306030d'/%3E%3Cpath d='M12 40h40M20 24h24' stroke='%2329e7ff' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+    <title>Neon Drift</title>
+  </head>
+  <body>
+    <canvas id="scene"></canvas>
+    <div id="vignette" aria-hidden="true"></div>
+
+    <!-- In-race HUD -->
+    <div id="hud" class="hidden">
+      <div class="hud-top">
+        <div class="hud-box"><span class="label">LAP</span><span id="hud-lap">1/2</span></div>
+        <div class="hud-box"><span class="label">POS</span><span id="hud-pos">–</span></div>
+        <div class="hud-box"><span class="label">TIME</span><span id="hud-time">0:00.0</span></div>
+        <div class="hud-box"><span class="label">BEST</span><span id="hud-best">–</span></div>
+      </div>
+      <div class="hud-actions">
+        <button id="btn-reset" class="ghost small" type="button">Reset</button>
+        <button id="btn-exit" class="ghost small" type="button">Exit</button>
+      </div>
+      <div id="race-order" class="race-order"></div>
+      <div class="hud-speed"><span id="hud-speed">0</span><small>km/h</small></div>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- Touch controls -->
+    <div id="touch" class="hidden">
+      <div class="touch-left">
+        <button class="tbtn" data-control="left" aria-label="Steer left" type="button">◀</button>
+        <button class="tbtn" data-control="right" aria-label="Steer right" type="button">▶</button>
+      </div>
+      <div class="touch-right">
+        <button class="tbtn brake" data-control="brake" aria-label="Brake" type="button">▼</button>
+        <button class="tbtn gas" data-control="gas" aria-label="Accelerate" type="button">▲</button>
+      </div>
+    </div>
+
+    <div id="countdown" class="countdown hidden"><span id="countdown-text"></span></div>
+
+    <!-- Home -->
+    <section id="screen-home" class="screen">
+      <div class="panel home-panel">
+        <p class="kicker">Night Circuit · Online</p>
+        <h1>NEON<span>DRIFT</span></h1>
+        <p class="tagline">Race up to 4 players under the neon lights.</p>
+        <div class="menu">
+          <button class="btn primary" id="btn-practice" type="button">Practice</button>
+          <button class="btn" id="btn-online" type="button">Online Race</button>
+        </div>
+        <p class="hint">Desktop: WASD or arrows. Phone: on-screen controls.</p>
+      </div>
+    </section>
+
+    <!-- Circuit select -->
+    <section id="screen-track" class="screen hidden">
+      <div class="panel">
+        <button class="back" data-back="home" type="button">← Back</button>
+        <h2>Choose a circuit</h2>
+        <p class="hint">Three laps, no traffic. Learn the lines.</p>
+        <div id="track-grid" class="track-grid"></div>
+      </div>
+    </section>
+
+    <!-- Online menu -->
+    <section id="screen-online" class="screen hidden">
+      <div class="panel">
+        <button class="back" data-back="home" type="button">← Back</button>
+        <h2>Online Race</h2>
+        <div id="server-status" class="status checking">
+          <span class="dot"></span><span id="server-status-text">Checking server…</span>
+        </div>
+        <label class="field">Racer name
+          <input id="input-name" maxlength="14" autocomplete="off" placeholder="Racer" />
+        </label>
+        <p class="label">Car color</p>
+        <div id="color-row" class="color-row"></div>
+        <button class="btn primary" id="btn-create" type="button">Create room</button>
+        <div class="divider"><span>or join a room</span></div>
+        <div class="join-row">
+          <input id="input-code" class="code-input" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="CODE" />
+          <button class="btn" id="btn-join" type="button">Join</button>
+        </div>
+        <p id="online-error" class="error hidden"></p>
+      </div>
+    </section>
+
+    <!-- Lobby -->
+    <section id="screen-lobby" class="screen hidden">
+      <div class="panel lobby-panel">
+        <div class="lobby-head">
+          <div>
+            <p class="kicker">Room code</p>
+            <h2 id="lobby-code" class="room-code">----</h2>
+          </div>
+          <button class="ghost small" id="btn-copy" type="button">Copy</button>
+        </div>
+        <p class="label">Players <span id="lobby-count">0/4</span></p>
+        <ul id="lobby-players" class="players"></ul>
+        <p class="label">Circuit</p>
+        <div id="lobby-tracks" class="track-mini"></div>
+        <button class="btn primary" id="btn-start" type="button">Start race</button>
+        <p id="lobby-wait" class="hint hidden">Waiting for the host to start…</p>
+        <button class="ghost" id="btn-leave" type="button">Leave room</button>
+      </div>
+    </section>
+
+    <!-- Results -->
+    <section id="screen-results" class="screen hidden">
+      <div class="panel">
+        <h2 id="results-title">Race finished</h2>
+        <ol id="results-list" class="results"></ol>
+        <p id="results-note" class="hint"></p>
+        <button class="btn primary" id="btn-results-main" type="button">Back to menu</button>
+        <button class="btn hidden" id="btn-again" type="button">Race again</button>
+      </div>
+    </section>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
